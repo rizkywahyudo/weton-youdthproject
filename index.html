@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Weton Jawa & Primbon | Youdth Project</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Playfair Display (Elegan/Klasik) & Plus Jakarta Sans (Modern) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        soga: {
+                            50: '#fbf8f3',
+                            100: '#f5efe4',
+                            200: '#e9dcc6',
+                            300: '#d9c19d',
+                            400: '#c7a272',
+                            500: '#b8864f',
+                            600: '#9e6a3c',
+                            700: '#7f4f2d',
+                            800: '#653e25',
+                            900: '#4a2b18',
+                            950: '#2d180c',
+                        },
+                        emas: {
+                            light: '#f3d999',
+                            DEFAULT: '#d4af37',
+                            dark: '#aa821e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Latar belakang motif batik kawung halus menggunakan SVG Data URI */
+        body {
+            background-color: #fbf8f3;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23b8864f' fill-opacity='0.06'%3E%3Cpath d='M30 30c0-11.046 8.954-20 20-20s20 8.954 20 20-8.954 20-20 20-20-8.954-20-20zm-30 0c0-11.046 8.954-20 20-20s20 8.954 20 20-8.954 20-20 20-20-8.954-20-20zm15-15c0-11.046 8.954-20 20-20s20 8.954 20 20-8.954 20-20 20-20-8.954-20-20zm0 30c0-11.046 8.954-20 20-20s20 8.954 20 20-8.954 20-20 20-20-8.954-20-20z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            color: #2d180c;
+        }
+
+        /* Animasi Fade In Halus */
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Ornamen garis emas */
+        .ornament-line {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #d4af37, transparent);
+        }
+
+        /* Custom Date Input styling */
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            cursor: pointer;
+            filter: sepia(100%) saturate(300%) brightness(70%) hue-rotate(340deg);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-soga-200 selection:text-soga-900">
+
+    <!-- Header / Hero Section -->
+    <header class="bg-soga-950 text-soga-50 relative overflow-hidden shadow-lg border-b-4 border-emas">
+        <!-- Aksen Dekoratif Subtle -->
+        <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#d4af37 1px, transparent 1px); background-size: 20px 20px;"></div>
+        
+        <div class="max-w-5xl mx-auto px-4 py-8 sm:py-10 relative z-10 text-center">
+            <div class="inline-flex items-center justify-center gap-2 px-3.5 py-1 rounded-full bg-soga-900/80 border border-emas/40 text-emas-light text-xs font-medium tracking-widest uppercase mb-4">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                Primbon & Penanggalan Jawa
+            </div>
+            
+            <h1 class="font-serif text-3xl sm:text-5xl font-bold tracking-tight text-emas-light mb-2">
+                Kalkulator Weton Jawa
+            </h1>
+            <p class="text-soga-200 text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
+                Temukan hitungan hari pasaran, neptu, wuku, watak kelahiran, serta kecocokan jodoh berdasarkan kearifan lokal primbon Jawa.
+            </p>
+
+            <!-- Ringkasan Weton Hari Ini Otomatis di Header -->
+            <div class="mt-6 inline-flex flex-wrap items-center justify-center gap-x-4 gap-y-2 bg-soga-900/90 backdrop-blur-sm border border-emas/40 rounded-2xl px-5 py-2.5 shadow-inner">
+                <div class="flex items-center gap-2 text-xs text-soga-200">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>Weton Hari Ini:</span>
+                </div>
+                <div class="font-serif text-base sm:text-lg font-bold text-emas-light tracking-wide" id="headerTodayWeton">
+                    Memuat...
+                </div>
+                <div class="hidden sm:block w-px h-4 bg-emas/30"></div>
+                <div class="text-xs text-soga-300" id="headerTodayMeta">
+                    Neptu: - • Wuku: -
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+        
+        <!-- Navigation Tabs (3 Tab Utama) -->
+        <div class="bg-white/90 backdrop-blur-sm p-1.5 rounded-2xl shadow-sm border border-soga-200 mb-8 grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+            <button onclick="switchTab('kalkulator')" id="tab-kalkulator" class="tab-btn flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-semibold transition-all duration-200 bg-soga-900 text-emas-light shadow-md cursor-pointer">
+                <i data-lucide="calculator" class="w-4 h-4"></i>
+                <span>Kalkulator Weton</span>
+            </button>
+            <button onclick="switchTab('jodoh')" id="tab-jodoh" class="tab-btn flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-semibold transition-all duration-200 text-soga-700 hover:bg-soga-100 cursor-pointer">
+                <i data-lucide="heart-handshake" class="w-4 h-4"></i>
+                <span>Cek Jodoh (Primbon)</span>
+            </button>
+            <button onclick="switchTab('kamus')" id="tab-kamus" class="tab-btn flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-semibold transition-all duration-200 text-soga-700 hover:bg-soga-100 cursor-pointer">
+                <i data-lucide="book-open" class="w-4 h-4"></i>
+                <span>Kamus Neptu</span>
+            </button>
+        </div>
+
+        <!-- TAB 1: KALKULATOR WETON -->
+        <section id="content-kalkulator" class="tab-content fade-in space-y-6">
+            <div class="bg-white rounded-3xl shadow-md border border-soga-200 p-6 sm:p-8">
+                <div class="max-w-xl mx-auto">
+                    <label for="birthDateInput" class="block font-serif text-lg sm:text-xl font-semibold text-soga-900 mb-2 text-center">
+                        Masukkan Tanggal Lahir (Masehi)
+                    </label>
+                    <p class="text-xs sm:text-sm text-soga-600 text-center mb-5">
+                        Hari, pasaran, neptu, wuku, elemen, serta watak kelahiran akan terhitung secara otomatis.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <input type="date" id="birthDateInput" class="flex-1 px-4 py-3.5 rounded-xl border-2 border-soga-200 bg-soga-50 text-soga-950 font-medium focus:outline-none focus:border-emas focus:ring-2 focus:ring-emas/20 transition-all text-base">
+                        <button onclick="calculateWetonUI()" class="px-6 py-3.5 bg-soga-800 hover:bg-soga-900 text-emas-light font-semibold rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i>
+                            Hitung Weton
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hasil Perhitungan Weton -->
+            <div id="wetonResult" class="hidden space-y-6 fade-in">
+                <!-- Kartu Utama Weton -->
+                <div class="bg-gradient-to-br from-soga-900 via-soga-800 to-soga-950 rounded-3xl p-6 sm:p-10 text-center text-soga-50 shadow-xl border border-emas/30 relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-emas to-transparent"></div>
+                    <p class="text-soga-200 text-xs sm:text-sm uppercase tracking-widest mb-1" id="resDateFormatted">...</p>
+                    <h2 class="font-serif text-4xl sm:text-6xl font-bold text-emas-light tracking-wide my-3" id="resWetonTitle">
+                        ...
+                    </h2>
+                    <div class="ornament-line w-40 mx-auto my-4"></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto mt-6">
+                        <div class="bg-white/10 backdrop-blur-sm rounded-2xl px-5 py-4 border border-white/10">
+                            <span class="block text-xs text-soga-200 uppercase tracking-wider">Nilai Neptu</span>
+                            <span class="font-serif text-2xl sm:text-3xl font-bold text-emas-light" id="resTotalNeptu">0</span>
+                            <span class="block text-xs text-soga-300 mt-0.5" id="resNeptuBreakdown">(0 + 0)</span>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-sm rounded-2xl px-5 py-4 border border-white/10">
+                            <span class="block text-xs text-soga-200 uppercase tracking-wider">Wuku</span>
+                            <span class="font-serif text-2xl sm:text-3xl font-bold text-emas-light" id="resWuku">-</span>
+                            <span class="block text-xs text-soga-300 mt-0.5">Siklus 30 Wuku</span>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur-sm rounded-2xl px-5 py-4 border border-white/10">
+                            <span class="block text-xs text-soga-200 uppercase tracking-wider">Elemen</span>
+                            <span class="font-serif text-2xl sm:text-3xl font-bold text-emas-light" id="resElemen">-</span>
+                            <span class="block text-xs text-soga-300 mt-0.5" id="resArahRezeki">Arah: -</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grid Watak & Sifat -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border border-soga-200">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-10 h-10 rounded-xl bg-soga-100 text-soga-800 flex items-center justify-center shrink-0">
+                                <i data-lucide="user-check" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-serif text-lg font-bold text-soga-900">Watak & Kepribadian</h3>
+                                <p class="text-xs text-soga-500" id="resWatakLabel">Berdasarkan Weton</p>
+                            </div>
+                        </div>
+                        <p class="text-soga-700 leading-relaxed text-sm sm:text-base" id="resWatakDesc">...</p>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border border-soga-200">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-10 h-10 rounded-xl bg-soga-100 text-soga-800 flex items-center justify-center shrink-0">
+                                <i data-lucide="compass" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-serif text-lg font-bold text-soga-900">Sifat Dasar & Arah Rezeki</h3>
+                                <p class="text-xs text-soga-500" id="resNeptuSifatTitle">Berdasarkan Total Neptu</p>
+                            </div>
+                        </div>
+                        <p class="text-soga-700 leading-relaxed text-sm sm:text-base" id="resNeptuSifatDesc">...</p>
+                        <div class="mt-4 p-3 rounded-xl bg-soga-50 border border-soga-100 flex items-center gap-3">
+                            <i data-lucide="navigation" class="w-4 h-4 text-soga-700 shrink-0"></i>
+                            <span class="text-xs sm:text-sm text-soga-800 font-medium" id="resArahDetail">Arah rezeki/kejayaan utama: -</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: CEK JODOH (PRIMBON) -->
+        <section id="content-jodoh" class="tab-content hidden fade-in space-y-6">
+            <div class="bg-white rounded-3xl shadow-md border border-soga-200 p-6 sm:p-8">
+                <div class="text-center max-w-xl mx-auto mb-6">
+                    <h2 class="font-serif text-2xl font-bold text-soga-900">Cek Jodoh (Primbon Jawa)</h2>
+                    <p class="text-sm text-soga-600 mt-1">
+                        Masukkan tanggal lahir kedua pasangan untuk menghitung total neptu gabungan dan melihat maknanya dalam 8 pembagian primbon.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-2xl mx-auto">
+                    <div class="bg-soga-50 p-4 rounded-2xl border border-soga-200">
+                        <label for="jodohDate1" class="block text-sm font-semibold text-soga-900 mb-2 flex items-center gap-2">
+                            <i data-lucide="user" class="w-4 h-4 text-soga-700"></i>
+                            Tanggal Lahir Pasangan 1
+                        </label>
+                        <input type="date" id="jodohDate1" class="w-full px-3.5 py-2.5 rounded-xl border border-soga-300 bg-white text-soga-950 focus:outline-none focus:border-emas focus:ring-2 focus:ring-emas/20">
+                    </div>
+
+                    <div class="bg-soga-50 p-4 rounded-2xl border border-soga-200">
+                        <label for="jodohDate2" class="block text-sm font-semibold text-soga-900 mb-2 flex items-center gap-2">
+                            <i data-lucide="heart" class="w-4 h-4 text-rose-700"></i>
+                            Tanggal Lahir Pasangan 2
+                        </label>
+                        <input type="date" id="jodohDate2" class="w-full px-3.5 py-2.5 rounded-xl border border-soga-300 bg-white text-soga-950 focus:outline-none focus:border-emas focus:ring-2 focus:ring-emas/20">
+                    </div>
+                </div>
+
+                <div class="text-center mt-6">
+                    <button onclick="calculateJodohUI()" class="px-8 py-3.5 bg-soga-800 hover:bg-soga-900 text-emas-light font-semibold rounded-xl shadow-md hover:shadow-lg transition-all inline-flex items-center gap-2 cursor-pointer">
+                        <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+                        Hitung Kecocokan
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pesan Error Inline -->
+            <div id="jodohError" class="hidden bg-amber-50 border border-amber-300 text-amber-900 px-4 py-3 rounded-xl text-sm text-center">
+                Mohon lengkapi kedua tanggal lahir terlebih dahulu untuk menghitung kecocokan.
+            </div>
+
+            <!-- Hasil Kecocokan Jodoh -->
+            <div id="jodohResult" class="hidden fade-in space-y-6">
+                <!-- Ringkasan Pasangan -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+                    <div class="bg-white p-5 rounded-2xl border border-soga-200 text-center shadow-sm">
+                        <p class="text-xs text-soga-500 uppercase tracking-wider">Pasangan 1</p>
+                        <p class="font-serif text-xl font-bold text-soga-900 mt-1" id="jodohWeton1">-</p>
+                        <p class="text-xs text-soga-600 mt-1">Neptu: <strong id="jodohNeptu1">0</strong></p>
+                    </div>
+                    
+                    <div class="text-center py-2">
+                        <div class="w-16 h-16 mx-auto rounded-full bg-soga-900 text-emas-light flex flex-col items-center justify-center shadow-md border-2 border-emas">
+                            <span class="text-[10px] uppercase leading-none">Total</span>
+                            <span class="font-serif text-2xl font-bold leading-tight" id="jodohTotalNeptu">0</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl border border-soga-200 text-center shadow-sm">
+                        <p class="text-xs text-soga-500 uppercase tracking-wider">Pasangan 2</p>
+                        <p class="font-serif text-xl font-bold text-soga-900 mt-1" id="jodohWeton2">-</p>
+                        <p class="text-xs text-soga-600 mt-1">Neptu: <strong id="jodohNeptu2">0</strong></p>
+                    </div>
+                </div>
+
+                <!-- Hasil Primbon -->
+                <div class="bg-gradient-to-br from-soga-900 to-soga-950 text-soga-50 rounded-3xl p-6 sm:p-10 text-center shadow-xl border border-emas/40">
+                    <span class="inline-block px-3 py-1 rounded-full bg-white/10 text-emas-light text-xs font-medium tracking-wider uppercase mb-3">
+                        Hasil Ramalan Primbon (Dibagi 8)
+                    </span>
+                    <h3 class="font-serif text-4xl sm:text-5xl font-bold text-emas-light mb-2" id="jodohKategori">
+                        -
+                    </h3>
+                    <p class="text-sm text-soga-300 mb-4" id="jodohSisaLabel">Sisa hitungan: -</p>
+                    <div class="ornament-line w-32 mx-auto my-4"></div>
+                    <p class="text-soga-100 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed" id="jodohDeskripsi">
+                        ...
+                    </p>
+                    <p class="text-xs text-soga-400 mt-6 italic">
+                        *Catatan: Perhitungan primbon adalah bagian dari tradisi & budaya leluhur. Keharmonisan rumah tangga tetap dibangun melalui komunikasi, saling pengertian, dan doa.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: KAMUS NEPTU -->
+        <section id="content-kamus" class="tab-content hidden fade-in space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Tabel Neptu Hari -->
+                <div class="bg-white rounded-3xl shadow-sm border border-soga-200 overflow-hidden">
+                    <div class="bg-soga-900 px-6 py-4 text-emas-light flex items-center gap-2">
+                        <i data-lucide="sun" class="w-5 h-5"></i>
+                        <h3 class="font-serif text-lg font-bold">Neptu 7 Hari (Saptawara)</h3>
+                    </div>
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-soga-50 text-soga-700 text-xs uppercase tracking-wider border-b border-soga-200">
+                                <th class="px-6 py-3">Nama Hari</th>
+                                <th class="px-6 py-3 text-right">Nilai Neptu</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-soga-100 text-sm text-soga-900" id="tableNeptuHari">
+                            <!-- Diisi via JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Tabel Neptu Pasaran -->
+                <div class="bg-white rounded-3xl shadow-sm border border-soga-200 overflow-hidden">
+                    <div class="bg-soga-900 px-6 py-4 text-emas-light flex items-center gap-2">
+                        <i data-lucide="moon" class="w-5 h-5"></i>
+                        <h3 class="font-serif text-lg font-bold">Neptu 5 Pasaran (Pancawara)</h3>
+                    </div>
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-soga-50 text-soga-700 text-xs uppercase tracking-wider border-b border-soga-200">
+                                <th class="px-6 py-3">Nama Pasaran</th>
+                                <th class="px-6 py-3 text-right">Nilai Neptu</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-soga-100 text-sm text-soga-900" id="tableNeptuPasaran">
+                            <!-- Diisi via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Keterangan 8 Pembagian Jodoh -->
+            <div class="bg-white rounded-3xl shadow-sm border border-soga-200 p-6">
+                <h3 class="font-serif text-xl font-bold text-soga-900 mb-4 flex items-center gap-2">
+                    <i data-lucide="scroll-text" class="w-5 h-5 text-soga-700"></i>
+                    Makna 8 Pembagian Jodoh (Primbon)
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm" id="listKategoriJodoh">
+                    <!-- Diisi via JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-soga-950 text-soga-300 text-center py-6 px-4 border-t border-soga-800 mt-auto">
+        <p class="text-xs sm:text-sm text-soga-200">
+            Melestarikan kearifan lokal budaya Jawa melalui teknologi modern.
+        </p>
+        <p class="text-sm font-medium text-emas-light mt-1.5 tracking-wide">
+            ©2026 | Youdth Project
+        </p>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- 1. DATA REFERENSI PENANGGALAN JAWA ---
+        const HARI_JAWA = [
+            { nama: "Minggu", neptu: 5, jawa: "Ahad", elemen: "Api / Surya" },
+            { nama: "Senin", neptu: 4, jawa: "Senen", elemen: "Air / Bulan" },
+            { nama: "Selasa", neptu: 3, jawa: "Selasa", elemen: "Api / Geni" },
+            { nama: "Rabu", neptu: 7, jawa: "Rebo", elemen: "Tanah / Bumi" },
+            { nama: "Kamis", neptu: 8, jawa: "Kemis", elemen: "Angin / Bayu" },
+            { nama: "Jumat", neptu: 6, jawa: "Jemuwah", elemen: "Air / Tirta" },
+            { nama: "Sabtu", neptu: 9, jawa: "Setu", elemen: "Tanah / Pertiwi" }
+        ];
+
+        // Urutan Pasaran dimulai dari Wage karena Epoch 1 Jan 1970 = Kamis Wage
+        const PASARAN_EPOCH = [
+            { nama: "Wage", neptu: 4, elemen: "Air / Hitam", arah: "Utara", sifat: "Teguh pendirian, pandai mengatur strategi, agak tertutup namun sangat setia." },
+            { nama: "Kliwon", neptu: 8, elemen: "Tanah / Campuran", arah: "Tengah", sifat: "Pandai bicara, mudah bergaul, spiritual tinggi, dan disegani banyak orang." },
+            { nama: "Legi", neptu: 5, elemen: "Angin / Putih", arah: "Timur", sifat: "Berjiwa ikhlas, ceria, pandai menyimpan rahasia, dan bijaksana." },
+            { nama: "Pahing", neptu: 9, elemen: "Api / Merah", arah: "Selatan", sifat: "Bersemangat tinggi, mandiri, kreatif, dan memiliki tekad yang kuat." },
+            { nama: "Pon", neptu: 7, elemen: "Logam / Kuning", arah: "Barat", sifat: "Berwibawa, suka kedamaian, berjiwa pemimpin, dan mudah beradaptasi." }
+        ];
+
+        // Urutan standar untuk tampilan tabel Kamus Neptu
+        const PASARAN_KAMUS = [
+            { nama: "Legi", neptu: 5 },
+            { nama: "Pahing", neptu: 9 },
+            { nama: "Pon", neptu: 7 },
+            { nama: "Wage", neptu: 4 },
+            { nama: "Kliwon", neptu: 8 }
+        ];
+
+        // 30 Wuku (Siklus 210 hari).
+        // Pada Epoch 1 Januari 1970 (Kamis Wage), ditetapkan di Wuku Tambir (index 18), hari ke-4 (Kamis = 4).
+        // Offset awal = 18 * 7 + 4 = 130
+        const DAFTAR_WUKU = [
+            "Sinta", "Landep", "Wukir", "Kurantil", "Tolu", "Gumbreg", "Warigalit", "Warigagung",
+            "Julungwangi", "Sungsang", "Galungan", "Kuningan", "Langkir", "Mandasiya", "Julungpujut",
+            "Pahang", "Kuruwelut", "Marakeh", "Tambir", "Medangkungan", "Maktal", "Wuye",
+            "Manahil", "Prangbakat", "Bala", "Wugu", "Wayang", "Kulawu", "Dukut", "Watugunung"
+        ];
+        const WUKU_EPOCH_OFFSET = (18 * 7) + 4; // 130 -> Tambir hari Kamis
+
+        // 8 Pembagian Kecocokan Jodoh Primbon
+        const PRIMBON_JODOH = {
+            1: { nama: "Pegat", badge: "Perlu Kehati-hatian", desc: "Dalam bahasa Jawa berarti 'berpisah'. Diramalkan pasangan ini berpotensi menghadapi banyak masalah, baik dari segi ekonomi, kekuasaan, maupun perselisihan. Dibutuhkan kesabaran ekstra dan saling mengalah." },
+            2: { nama: "Ratu", badge: "Sangat Baik", desc: "Pasangan ini sudah jodoh dan sangat serasi. Mereka akan dihormati dan disegani oleh tetangga serta lingkungan sekitar. Banyak orang merasa iri dengan keharmonisan mereka." },
+            3: { nama: "Jodoh", badge: "Sangat Baik", desc: "Sesuai namanya, pasangan ini memang sudah berjodoh. Mereka bisa saling menerima kekurangan dan kelebihan satu sama lain, sehingga rumah tangga rukun hingga tua." },
+            4: { nama: "Topo", badge: "Awal Berat, Akhir Bahagia", desc: "Dalam bahasa Jawa berarti 'bertapa/tirakat'. Di awal pernikahan mungkin akan mengalami kesulitan ekonomi atau adaptasi, namun seiring berjalannya waktu hidup mereka akan bahagia dan berkecukupan." },
+            5: { nama: "Tinari", badge: "Sangat Baik", desc: "Pasangan ini akan menemukan kebahagiaan. Mereka tidak akan kesulitan dalam mencari rezeki dan sering mendapatkan keberuntungan dalam kehidupan rumah tangganya." },
+            6: { nama: "Padu", badge: "Sering Bertengkar", desc: "Dalam bahasa Jawa berarti 'cekcok'. Pasangan ini diramalkan akan sering bertengkar meski karena hal sepele. Namun, pertengkaran tersebut biasanya tidak sampai membawa ke perceraian." },
+            7: { nama: "Sujanan", badge: "Perlu Kewaspadaan", desc: "Pasangan ini perlu mewaspadai potensi perselisihan akibat rasa curiga atau pihak ketiga. Membangun kepercayaan dan komunikasi yang jujur adalah kunci utama." },
+            0: { nama: "Pesthi", badge: "Sangat Baik", desc: "Rumah tangga akan berjalan rukun, tenteram, damai, dan sejahtera sampai tua. Kalaupun ada masalah kecil, tidak akan merusak keharmonisan keluarga mereka." }
+        };
+
+        // Sifat Berdasarkan Total Neptu
+        function getSifatByNeptu(neptu) {
+            if (neptu <= 9) {
+                return {
+                    label: "Neptu Kecil (7 - 9)",
+                    desc: "Memiliki karakter yang lincah, mudah beradaptasi, dan pandai membawa diri. Rezekinya sering datang dari kerja keras sendiri dan koneksi pertemanan yang luas."
+                };
+            } else if (neptu <= 12) {
+                return {
+                    label: "Neptu Sedang (10 - 12)",
+                    desc: "Cenderung tenang, bijaksana, dan tidak mudah goyah oleh keadaan. Pandai mengatur keuangan dan sering menjadi tempat curhat atau penasihat bagi orang-orang di sekitarnya."
+                };
+            } else if (neptu <= 15) {
+                return {
+                    label: "Neptu Besar (13 - 15)",
+                    desc: "Memiliki wibawa yang tinggi, berpikiran luas, dan penuh empati. Cocok menjadi pemimpin atau penggerak komunitas karena mampu mengayomi banyak orang."
+                };
+            } else {
+                return {
+                    label: "Neptu Sangat Besar (16 - 18)",
+                    desc: "Berjiwa besar, tegas, dan memiliki ambisi kuat untuk meraih kesuksesan. Jika mampu mengendalikan emosi dan ego, potensi keberhasilan dan kemakmurannya sangat tinggi."
+                };
+            }
+        }
+
+        // --- 2. FUNGSI PERHITUNGAN INTI (EPOCH: 1 JAN 1970 = KAMIS WAGE, WUKU TAMBIR) ---
+        function hitungWeton(dateString) {
+            const [year, month, day] = dateString.split('-').map(Number);
+            const targetUTC = Date.UTC(year, month - 1, day);
+            const epochUTC = Date.UTC(1970, 0, 1);
+
+            const msPerDay = 86400000;
+            const diffDays = Math.floor((targetUTC - epochUTC) / msPerDay);
+
+            // Indeks Hari (0 = Minggu, ..., 4 = Kamis)
+            const dateObj = new Date(targetUTC);
+            const hariIndex = dateObj.getUTCDay();
+            const hariData = HARI_JAWA[hariIndex];
+
+            // Indeks Pasaran (siklus 5 hari, modulo positif)
+            const pasaranIndex = ((diffDays % 5) + 5) % 5;
+            const pasaranData = PASARAN_EPOCH[pasaranIndex];
+
+            // Indeks Wuku (siklus 210 hari / 30 wuku)
+            const wukuDay = (((diffDays + WUKU_EPOCH_OFFSET) % 210) + 210) % 210;
+            const wukuIndex = Math.floor(wukuDay / 7);
+            const wukuNama = DAFTAR_WUKU[wukuIndex];
+
+            const totalNeptu = hariData.neptu + pasaranData.neptu;
+
+            // Format Tanggal Indonesia
+            const formattedDate = new Intl.DateTimeFormat('id-ID', {
+                weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'
+            }).format(dateObj);
+
+            return {
+                formattedDate,
+                hari: hariData,
+                pasaran: pasaranData,
+                totalNeptu,
+                wuku: wukuNama,
+                sifatNeptu: getSifatByNeptu(totalNeptu)
+            };
+        }
+
+        // --- 3. FUNGSI INTERAKSI ANTARMUKA (UI) ---
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-soga-900', 'text-emas-light', 'shadow-md');
+                btn.classList.add('text-soga-700', 'hover:bg-soga-100');
+            });
+
+            document.getElementById(`content-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.add('bg-soga-900', 'text-emas-light', 'shadow-md');
+            activeBtn.classList.remove('text-soga-700', 'hover:bg-soga-100');
+        }
+
+        function calculateWetonUI() {
+            const inputVal = document.getElementById('birthDateInput').value;
+            if (!inputVal) return;
+
+            const hasil = hitungWeton(inputVal);
+
+            document.getElementById('resDateFormatted').textContent = hasil.formattedDate;
+            document.getElementById('resWetonTitle').textContent = `${hasil.hari.nama} ${hasil.pasaran.nama}`;
+            document.getElementById('resTotalNeptu').textContent = hasil.totalNeptu;
+            document.getElementById('resNeptuBreakdown').textContent = `(${hasil.hari.nama} ${hasil.hari.neptu} + ${hasil.pasaran.nama} ${hasil.pasaran.neptu})`;
+            document.getElementById('resWuku').textContent = hasil.wuku;
+            document.getElementById('resElemen').textContent = hasil.pasaran.elemen.split(' / ')[0];
+            document.getElementById('resArahRezeki').textContent = `Arah: ${hasil.pasaran.arah}`;
+
+            document.getElementById('resWatakLabel').textContent = `Karakter Pasaran ${hasil.pasaran.nama}`;
+            document.getElementById('resWatakDesc').textContent = `Lahir pada ${hasil.hari.nama} ${hasil.pasaran.nama} memberikan pengaruh elemen ${hasil.hari.elemen} dan ${hasil.pasaran.elemen}. Anda dikenal memiliki sifat: ${hasil.pasaran.sifat}`;
+            
+            document.getElementById('resNeptuSifatTitle').textContent = hasil.sifatNeptu.label;
+            document.getElementById('resNeptuSifatDesc').textContent = hasil.sifatNeptu.desc;
+            document.getElementById('resArahDetail').textContent = `Arah rezeki/kejayaan utama: ${hasil.pasaran.arah}`;
+
+            document.getElementById('wetonResult').classList.remove('hidden');
+        }
+
+        function calculateJodohUI() {
+            const d1 = document.getElementById('jodohDate1').value;
+            const d2 = document.getElementById('jodohDate2').value;
+            const errBox = document.getElementById('jodohError');
+            const resBox = document.getElementById('jodohResult');
+
+            if (!d1 || !d2) {
+                errBox.classList.remove('hidden');
+                resBox.classList.add('hidden');
+                return;
+            }
+            errBox.classList.add('hidden');
+
+            const w1 = hitungWeton(d1);
+            const w2 = hitungWeton(d2);
+            const total = w1.totalNeptu + w2.totalNeptu;
+            const sisa = total % 8;
+            const primbon = PRIMBON_JODOH[sisa];
+
+            document.getElementById('jodohWeton1').textContent = `${w1.hari.nama} ${w1.pasaran.nama}`;
+            document.getElementById('jodohNeptu1').textContent = w1.totalNeptu;
+            document.getElementById('jodohWeton2').textContent = `${w2.hari.nama} ${w2.pasaran.nama}`;
+            document.getElementById('jodohNeptu2').textContent = w2.totalNeptu;
+            document.getElementById('jodohTotalNeptu').textContent = total;
+
+            document.getElementById('jodohKategori').textContent = primbon.nama;
+            document.getElementById('jodohSisaLabel').textContent = `(${total} dibagi 8 = sisa ${sisa === 0 ? '8/0' : sisa}) • ${primbon.badge}`;
+            document.getElementById('jodohDeskripsi').textContent = primbon.desc;
+
+            resBox.classList.remove('hidden');
+        }
+
+        function initHeaderAndDefaults() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const todayStr = `${year}-${month}-${day}`;
+
+            // Hitung & tampilkan Weton Hari Ini di Header
+            const today = hitungWeton(todayStr);
+            document.getElementById('headerTodayWeton').textContent = `${today.hari.nama} ${today.pasaran.nama}`;
+            document.getElementById('headerTodayMeta').textContent = `Neptu: ${today.totalNeptu} • Wuku: ${today.wuku}`;
+
+            // Nilai default awal agar hasil langsung terlihat saat dibuka
+            document.getElementById('birthDateInput').value = "1995-08-17";
+            calculateWetonUI();
+        }
+
+        function initKamusNeptu() {
+            // Tabel Neptu Hari
+            document.getElementById('tableNeptuHari').innerHTML = HARI_JAWA.map(h => `
+                <tr class="hover:bg-soga-50/70 transition-colors">
+                    <td class="px-6 py-3 font-medium">${h.nama} <span class="text-xs text-soga-400">(${h.jawa})</span></td>
+                    <td class="px-6 py-3 text-right font-serif font-bold text-soga-800 text-base">${h.neptu}</td>
+                </tr>
+            `).join('');
+
+            // Tabel Neptu Pasaran
+            document.getElementById('tableNeptuPasaran').innerHTML = PASARAN_KAMUS.map(p => `
+                <tr class="hover:bg-soga-50/70 transition-colors">
+                    <td class="px-6 py-3 font-medium">${p.nama}</td>
+                    <td class="px-6 py-3 text-right font-serif font-bold text-soga-800 text-base">${p.neptu}</td>
+                </tr>
+            `).join('');
+
+            // Daftar 8 Kategori Primbon Jodoh
+            const urutanSisa = [1, 2, 3, 4, 5, 6, 7, 0];
+            document.getElementById('listKategoriJodoh').innerHTML = urutanSisa.map(sisa => {
+                const item = PRIMBON_JODOH[sisa];
+                return `
+                    <div class="p-3.5 rounded-xl bg-soga-50 border border-soga-100">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-serif font-bold text-soga-900">${item.nama}</span>
+                            <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-soga-200 text-soga-800">Sisa ${sisa === 0 ? '8/0' : sisa}</span>
+                        </div>
+                        <p class="text-xs text-soga-600 leading-relaxed">${item.desc}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Inisialisasi aplikasi
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initHeaderAndDefaults();
+            initKamusNeptu();
+        });
+    </script>
+</body>
+</html>
